@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário Instalação e Reativação</title>
+	<link rel="shortcut icon" href="./img/kimnet.ico" type="image/x-icon" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #ff6a00, #ff3c00);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.95;
+        }
+        
+        .form-container {
+            padding: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .full-width {
+            width: 100%;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.9rem;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #ff3c00;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: #f9f9f9;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff6a00;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.15);
+            background-color: white;
+        }
+        
+        textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+        
+        .date-input-container {
+            position: relative;
+        }
+        
+        .calendar-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff6a00;
+            cursor: pointer;
+            font-size: 1.2rem;
+            background: none;
+            border: none;
+            z-index: 2;
+        }
+        
+        .calendar-container {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            width: 280px;
+            padding: 15px;
+            margin-top: 5px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .calendar-nav {
+            background: #ff6a00;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .calendar-nav:hover {
+            background: #ff5200;
+        }
+        
+        .calendar-month-year {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        
+        .calendar-day {
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .calendar-day:hover {
+            background-color: #fff0e6;
+        }
+        
+        .calendar-day.selected {
+            background-color: #ff6a00;
+            color: white;
+        }
+        
+        .calendar-day.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .calendar-day.today {
+            background-color: #ffebe6;
+            font-weight: bold;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-section-title {
+            color: #ff6a00;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ffebdb;
+            font-weight: 700;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(to right, #ff6a00, #ff3c00);
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background: linear-gradient(to right, #ff7e30, #ff5200);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(255, 106, 0, 0.3);
+        }
+        
+        .btn-reset {
+            background-color: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-reset:hover {
+            background-color: #e5e5e5;
+        }
+        
+        .result-container {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #ff6a00;
+        }
+        
+        .result-container h3 {
+            color: #ff3c00;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .result-text {
+            background-color: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(to right, #ff6a00, #ff3c00);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: linear-gradient(to right, #ff7e30, #ff5200);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 15px;
+            margin-top: 10px;
+            color: #777;
+            font-size: 0.8rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .form-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 15px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .calendar-container {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FORMULÁRIO KIMNET - INSTALAÇÃO E REATIVAÇÃO</h1>
+            <p>Preencha todos os campos obrigatórios conforme a categoria selecionada</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="kimnetForm">
+                <!-- Seção 1: Categoria e Informações Básicas -->
+                <div class="form-section">
+                    <div class="form-section-title">CATEGORIA E INFORMAÇÕES BÁSICAS</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="categoria" class="required">CATEGORIA:</label>
+                            <select id="categoria" name="categoria" required>
+                                <option value="">Selecione a categoria</option>
+                                <option value="INSTALAÇÃO">INSTALAÇÃO</option>
+                                <option value="REATIVAÇÃO">REATIVAÇÃO</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="origem_contato" class="required">ORIGEM DO CONTATO:</label>
+                            <input type="text" id="origem_contato" name="origem_contato" placeholder="Apenas números" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="obs">OBSERVAÇÕES:</label>
+                            <textarea id="obs" name="obs" placeholder="Observações adicionais"></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Seção 2: Datas (Dinâmica conforme categoria) -->
+                <div class="form-section">
+                    <div class="form-section-title" id="data_section_title">DATAS</div>
+                    
+                    <!-- Campos para INSTALAÇÃO -->
+                    <div id="instalacao_fields">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="data_instalacao" class="required">DATA DA INSTALAÇÃO:</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="data_instalacao" name="data_instalacao" placeholder="DD/MM/AAAA">
+                                    <button type="button" class="calendar-icon" id="calendarBtnInstalacao">📅</button>
+                                    <div class="calendar-container" id="calendarContainerInstalacao">
+                                        <div class="calendar-header">
+                                            <button class="calendar-nav" id="prevMonthInstalacao">←</button>
+                                            <span class="calendar-month-year" id="monthYearInstalacao"></span>
+                                            <button class="calendar-nav" id="nextMonthInstalacao">→</button>
+                                        </div>
+                                        <div class="calendar-weekdays">
+                                            <div>Dom</div>
+                                            <div>Seg</div>
+                                            <div>Ter</div>
+                                            <div>Qua</div>
+                                            <div>Qui</div>
+                                            <div>Sex</div>
+                                            <div>Sáb</div>
+                                        </div>
+                                        <div class="calendar-days" id="calendarDaysInstalacao"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="como_conheceu" class="required">POR ONDE FICOU SABENDO:</label>
+                                <select id="como_conheceu" name="como_conheceu">
+                                    <option value="">Selecione</option>
+                                    <option value="Google">Google</option>
+                                    <option value="Redes Sociais">Redes Sociais</option>
+                                    <option value="Panfleto">Panfleto</option>
+                                    <option value="Indicação">Indicação</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row" id="indicacao_container" style="display: none;">
+                            <div class="form-group">
+                                <label for="quem_indicou">QUEM INDICOU:</label>
+                                <input type="text" id="quem_indicou" name="quem_indicou" placeholder="Nome da pessoa que indicou">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos para REATIVAÇÃO -->
+                    <div id="reativacao_fields" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="data_os" class="required">DATA DA O.S:</label>
+                                <div class="date-input-container">
+                                    <input type="text" id="data_os" name="data_os" placeholder="DD/MM/AAAA">
+                                    <button type="button" class="calendar-icon" id="calendarBtnOS">📅</button>
+                                    <div class="calendar-container" id="calendarContainerOS">
+                                        <div class="calendar-header">
+                                            <button class="calendar-nav" id="prevMonthOS">←</button>
+                                            <span class="calendar-month-year" id="monthYearOS"></span>
+                                            <button class="calendar-nav" id="nextMonthOS">→</button>
+                                        </div>
+                                        <div class="calendar-weekdays">
+                                            <div>Dom</div>
+                                            <div>Seg</div>
+                                            <div>Ter</div>
+                                            <div>Qua</div>
+                                            <div>Qui</div>
+                                            <div>Sex</div>
+                                            <div>Sáb</div>
+                                        </div>
+                                        <div class="calendar-days" id="calendarDaysOS"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contrato" class="required">CONTRATO:</label>
+                                <select id="contrato" name="contrato">
+                                    <option value="">Selecione</option>
+                                    <option value="ACEITE AUDITORIA AUTOMATICO">ACEITE AUDITORIA AUTOMATICO</option>
+                                    <option value="ACEITE AUDITORIA FISICO">ACEITE AUDITORIA FISICO</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Seção 3: Localização -->
+                <div class="form-section">
+                    <div class="form-section-title">LOCALIZAÇÃO</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="localizacao" class="required">LOCALIZAÇÃO/PONTO DE REFERÊNCIA:</label>
+                            <textarea id="localizacao" name="localizacao" placeholder="Ex: tem um coqueiro do lado.." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Seção 4: Informações Financeiras -->
+                <div class="form-section">
+                    <div class="form-section-title">INFORMAÇÕES FINANCEIRAS</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="carne" class="required">CARNÊ:</label>
+                            <select id="carne" name="carne" required>
+                                <option value="">Selecione</option>
+                                <option value="NAO_IMPRESSO">NÃO IMPRESSO</option>
+                                <option value="IMPRESSO">IMPRESSO</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="plano" class="required">PLANO:</label>
+                            <select id="plano" name="plano" required>
+                                <option value="">Selecione um plano</option>
+                                <optgroup label="CASCAVEL/PACATUBA">
+                                    <option value="100mb_64.90">100MB - R$ 64,90</option>
+                                    <option value="300mb_74.90">300MB - R$ 74,90</option>
+                                    <option value="400mb_79.90">400MB - R$ 79,90</option>
+                                </optgroup>
+                                <optgroup label="PLANOS GERAIS">
+                                    <option value="100mb_74.99">100MB - R$ 74,99</option>
+                                    <option value="200mb_84.99">200MB - R$ 84,99</option>
+                                    <option value="400mb_84.99_promo">400MB - R$ 84,99 PROMO</option>
+                                    <option value="400mb_89.99">400MB - R$ 89,99</option>
+                                    <option value="500mb_99.99">500MB - R$ 99,99</option>
+                                    <option value="600mb_109.99_promo">600MB - R$ 109,99 PROMO</option>
+                                    <option value="600mb_119.99">600MB - R$ 119,99</option>
+                                    <option value="800mb_129.99">800MB - R$ 129,99</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vencimento" class="required">VENCIMENTO:</label>
+                            <select id="vencimento" name="vencimento" required>
+                                <option value="">Selecione</option>
+                                <option value="05">Dia 05</option>
+                                <option value="10">Dia 10</option>
+                                <option value="17">Dia 17</option>
+                                <option value="25">Dia 25</option>
+                                <option value="30">Dia 30</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Campo de contrato para INSTALAÇÃO -->
+                        <div class="form-group" id="contrato_instalacao_container">
+                            <label for="contrato_instalacao" class="required">CONTRATO:</label>
+                            <select id="contrato_instalacao" name="contrato_instalacao">
+                                <option value="">Selecione</option>
+                                <option value="ACEITE AUDITORIA AUTOMATICO">ACEITE AUDITORIA AUTOMATICO</option>
+                                <option value="ACEITE AUDITORIA FISICO">ACEITE AUDITORIA FISICO</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button type="button" class="btn btn-reset" id="resetBtn">Limpar Tudo</button>
+                    <button type="submit" class="btn btn-submit">Enviar e Gerar Resumo</button>
+                </div>
+            </form>
+            
+            <div class="result-container" id="resultContainer">
+                <h3>RESUMO PARA CÓPIA</h3>
+                <div class="result-text" id="resultText"></div>
+                <button type="button" class="copy-btn" id="copyBtn">Copiar Resumo</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2026 - Matheus Freitas | KimNet </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurações gerais
+            const categoriaSelect = document.getElementById('categoria');
+            const instalacaoFields = document.getElementById('instalacao_fields');
+            const reativacaoFields = document.getElementById('reativacao_fields');
+            const indicacaoContainer = document.getElementById('indicacao_container');
+            const contratoInstalacaoContainer = document.getElementById('contrato_instalacao_container');
+            const dataSectionTitle = document.getElementById('data_section_title');
+            
+            // Inicializar campos de data
+            const hoje = new Date();
+            const dia = hoje.getDate().toString().padStart(2, '0');
+            const mes = (hoje.getMonth() + 1).toString().padStart(2, '0');
+            const ano = hoje.getFullYear();
+            const dataFormatada = `${dia}/${mes}/${ano}`;
+            
+            // Formatar data para input
+            function formatarDataParaInput(data) {
+                return `${data.getDate().toString().padStart(2, '0')}/${(data.getMonth() + 1).toString().padStart(2, '0')}/${data.getFullYear()}`;
+            }
+            
+            // ========== CALENDÁRIO PARA INSTALAÇÃO ==========
+            const calendarInstalacao = {
+                currentDate: new Date(),
+                selectedDate: new Date(ano, mes - 1, dia),
+                container: document.getElementById('calendarContainerInstalacao'),
+                btn: document.getElementById('calendarBtnInstalacao'),
+                prevBtn: document.getElementById('prevMonthInstalacao'),
+                nextBtn: document.getElementById('nextMonthInstalacao'),
+                monthYear: document.getElementById('monthYearInstalacao'),
+                daysContainer: document.getElementById('calendarDaysInstalacao'),
+                input: document.getElementById('data_instalacao')
+            };
+            
+            calendarInstalacao.input.value = dataFormatada;
+            
+            // ========== CALENDÁRIO PARA REATIVAÇÃO (O.S) ==========
+            const calendarOS = {
+                currentDate: new Date(),
+                selectedDate: new Date(ano, mes - 1, dia),
+                container: document.getElementById('calendarContainerOS'),
+                btn: document.getElementById('calendarBtnOS'),
+                prevBtn: document.getElementById('prevMonthOS'),
+                nextBtn: document.getElementById('nextMonthOS'),
+                monthYear: document.getElementById('monthYearOS'),
+                daysContainer: document.getElementById('calendarDaysOS'),
+                input: document.getElementById('data_os')
+            };
+            
+            calendarOS.input.value = dataFormatada;
+            
+            // ========== FUNÇÃO GENÉRICA PARA CALENDÁRIO ==========
+            function initCalendar(calendar) {
+                // Mostrar/ocultar calendário
+                calendar.btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    calendar.container.style.display = calendar.container.style.display === 'block' ? 'none' : 'block';
+                    renderCalendar(calendar);
+                });
+                
+                // Navegação do calendário
+                calendar.prevBtn.addEventListener('click', function() {
+                    calendar.currentDate.setMonth(calendar.currentDate.getMonth() - 1);
+                    renderCalendar(calendar);
+                });
+                
+                calendar.nextBtn.addEventListener('click', function() {
+                    calendar.currentDate.setMonth(calendar.currentDate.getMonth() + 1);
+                    renderCalendar(calendar);
+                });
+                
+                // Máscara para data (entrada manual)
+                calendar.input.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    
+                    if (value.length > 2) {
+                        value = value.substring(0,2) + '/' + value.substring(2);
+                    }
+                    if (value.length > 5) {
+                        value = value.substring(0,5) + '/' + value.substring(5,9);
+                    }
+                    
+                    e.target.value = value;
+                    
+                    // Atualizar selectedDate se for uma data válida
+                    if (value.length === 10) {
+                        const partes = value.split('/');
+                        const dia = parseInt(partes[0]);
+                        const mes = parseInt(partes[1]) - 1;
+                        const ano = parseInt(partes[2]);
+                        calendar.selectedDate = new Date(ano, mes, dia);
+                        renderCalendar(calendar);
+                    }
+                });
+                
+                // Permitir entrada manual
+                calendar.input.removeAttribute('readonly');
+            }
+            
+            // ========== RENDERIZAR CALENDÁRIO ==========
+            function renderCalendar(calendar) {
+                const year = calendar.currentDate.getFullYear();
+                const month = calendar.currentDate.getMonth();
+                
+                // Atualizar mês/ano
+                const monthNames = [
+                    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+                ];
+                calendar.monthYear.textContent = `${monthNames[month]} ${year}`;
+                
+                // Primeiro dia do mês
+                const firstDay = new Date(year, month, 1);
+                // Último dia do mês
+                const lastDay = new Date(year, month + 1, 0);
+                // Dia da semana do primeiro dia
+                const firstDayIndex = firstDay.getDay();
+                // Total de dias no mês
+                const daysInMonth = lastDay.getDate();
+                
+                // Limpar dias anteriores
+                calendar.daysContainer.innerHTML = '';
+                
+                // Dias do mês anterior
+                const prevMonthLastDay = new Date(year, month, 0).getDate();
+                for (let i = firstDayIndex; i > 0; i--) {
+                    const dayElement = document.createElement('div');
+                    dayElement.classList.add('calendar-day', 'disabled');
+                    dayElement.textContent = prevMonthLastDay - i + 1;
+                    calendar.daysContainer.appendChild(dayElement);
+                }
+                
+                // Dias do mês atual
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const dayDate = new Date(year, month, i);
+                    const dayElement = document.createElement('div');
+                    dayElement.classList.add('calendar-day');
+                    dayElement.textContent = i;
+                    
+                    // Marcar data atual
+                    if (dayDate.getTime() === today.getTime()) {
+                        dayElement.classList.add('today');
+                    }
+                    
+                    // Marcar data selecionada
+                    if (calendar.selectedDate && 
+                        dayDate.getDate() === calendar.selectedDate.getDate() &&
+                        dayDate.getMonth() === calendar.selectedDate.getMonth() &&
+                        dayDate.getFullYear() === calendar.selectedDate.getFullYear()) {
+                        dayElement.classList.add('selected');
+                    }
+                    
+                    // Selecionar data
+                    dayElement.addEventListener('click', function() {
+                        calendar.selectedDate = dayDate;
+                        calendar.input.value = formatarDataParaInput(dayDate);
+                        calendar.container.style.display = 'none';
+                        renderCalendar(calendar);
+                    });
+                    
+                    calendar.daysContainer.appendChild(dayElement);
+                }
+                
+                // Dias do próximo mês
+                const totalCells = 42;
+                const cellsUsed = firstDayIndex + daysInMonth;
+                const nextMonthDays = totalCells - cellsUsed;
+                
+                for (let i = 1; i <= nextMonthDays; i++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.classList.add('calendar-day', 'disabled');
+                    dayElement.textContent = i;
+                    calendar.daysContainer.appendChild(dayElement);
+                }
+            }
+            
+            // Inicializar calendários
+            initCalendar(calendarInstalacao);
+            initCalendar(calendarOS);
+            renderCalendar(calendarInstalacao);
+            renderCalendar(calendarOS);
+            
+            // ========== GERENCIAMENTO DE CATEGORIA ==========
+            function atualizarCamposPorCategoria() {
+                const categoria = categoriaSelect.value;
+                
+                if (categoria === 'INSTALAÇÃO') {
+                    instalacaoFields.style.display = 'block';
+                    reativacaoFields.style.display = 'none';
+                    contratoInstalacaoContainer.style.display = 'block';
+                    dataSectionTitle.textContent = 'DATAS DA INSTALAÇÃO';
+                    
+                    // Tornar campos obrigatórios
+                    document.getElementById('data_instalacao').setAttribute('required', 'required');
+                    document.getElementById('como_conheceu').setAttribute('required', 'required');
+                    document.getElementById('contrato_instalacao').setAttribute('required', 'required');
+                    
+                    // Remover obrigatoriedade dos campos de reativação
+                    document.getElementById('data_os').removeAttribute('required');
+                    document.getElementById('contrato').removeAttribute('required');
+                    
+                } else if (categoria === 'REATIVAÇÃO') {
+                    instalacaoFields.style.display = 'none';
+                    reativacaoFields.style.display = 'block';
+                    contratoInstalacaoContainer.style.display = 'none';
+                    dataSectionTitle.textContent = 'DATAS DA REATIVAÇÃO';
+                    
+                    // Tornar campos obrigatórios
+                    document.getElementById('data_os').setAttribute('required', 'required');
+                    document.getElementById('contrato').setAttribute('required', 'required');
+                    
+                    // Remover obrigatoriedade dos campos de instalação
+                    document.getElementById('data_instalacao').removeAttribute('required');
+                    document.getElementById('como_conheceu').removeAttribute('required');
+                    document.getElementById('contrato_instalacao').removeAttribute('required');
+                    indicacaoContainer.style.display = 'none';
+                }
+            }
+            
+            // Evento de mudança na categoria
+            categoriaSelect.addEventListener('change', atualizarCamposPorCategoria);
+            
+            // Evento para campo de indicação
+            document.getElementById('como_conheceu').addEventListener('change', function() {
+                if (this.value === 'Indicação') {
+                    indicacaoContainer.style.display = 'flex';
+                    document.getElementById('quem_indicou').setAttribute('required', 'required');
+                } else {
+                    indicacaoContainer.style.display = 'none';
+                    document.getElementById('quem_indicou').removeAttribute('required');
+                }
+            });
+            
+            // Inicializar com INSTALAÇÃO como padrão
+            categoriaSelect.value = 'INSTALAÇÃO';
+            atualizarCamposPorCategoria();
+            
+            // ========== BOTÃO DE RESET ==========
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                if (confirm('Tem certeza que deseja limpar todos os campos do formulário?')) {
+                    document.getElementById('kimnetForm').reset();
+                    
+                    // Resetar datas
+                    calendarInstalacao.selectedDate = new Date(ano, mes - 1, dia);
+                    calendarInstalacao.input.value = dataFormatada;
+                    calendarOS.selectedDate = new Date(ano, mes - 1, dia);
+                    calendarOS.input.value = dataFormatada;
+                    
+                    // Resetar calendários
+                    renderCalendar(calendarInstalacao);
+                    renderCalendar(calendarOS);
+                    
+                    // Resetar visibilidade
+                    categoriaSelect.value = 'INSTALAÇÃO';
+                    atualizarCamposPorCategoria();
+                    indicacaoContainer.style.display = 'none';
+                    document.getElementById('resultContainer').style.display = 'none';
+                }
+            });
+            
+            // ========== ENVIO DO FORMULÁRIO ==========
+            document.getElementById('kimnetForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const categoria = categoriaSelect.value;
+                if (!categoria) {
+                    alert('Por favor, selecione uma categoria');
+                    categoriaSelect.focus();
+                    return;
+                }
+                
+                // Coletar dados do formulário
+                const formData = new FormData(this);
+                const dados = {};
+                formData.forEach((value, key) => {
+                    dados[key] = value;
+                });
+                
+                // Gerar texto para cópia conforme categoria
+                let resumo;
+                
+                if (categoria === 'INSTALAÇÃO') {
+                    resumo = `CATEGORIA: ${dados.categoria}
+OBS: ${dados.obs || '(Sem observações)'}
+DATA DA INSTALAÇÃO: ${dados.data_instalacao}
+ORIGEM DO CONTATO: ${dados.origem_contato}
+LOCALIZAÇÃO/PONTO DE REFERÊNCIA: ${dados.localizacao}
+CARNÊ: ${dados.carne}
+PLANO: ${dados.plano}
+VENCIMENTO: Dia ${dados.vencimento}
+POR ONDE FICOU SABENDO DA KIMNET: ${dados.como_conheceu}${dados.quem_indicou ? ` (Indicado por: ${dados.quem_indicou})` : ''}
+CONTRATO: ${dados.contrato_instalacao}`;
+                    
+                } else if (categoria === 'REATIVAÇÃO') {
+                    resumo = `CATEGORIA: ${dados.categoria}
+OBS: ${dados.obs || '(Sem observações)'}
+DATA DA O.S: ${dados.data_os}
+ORIGEM DO CONTATO: ${dados.origem_contato}
+LOCALIZAÇÃO/PONTO DE REFERÊNCIA: ${dados.localizacao}
+CARNÊ: ${dados.carne}
+PLANO: ${dados.plano}
+VENCIMENTO: Dia ${dados.vencimento}
+CONTRATO: ${dados.contrato}`;
+                }
+                
+                resumo += `\n----------------------------------------
+DATA DO CADASTRO: ${dataFormatada}`;
+                
+                // Exibir resultado
+                document.getElementById('resultText').textContent = resumo;
+                document.getElementById('resultContainer').style.display = 'block';
+                
+                // Rolar para o resultado
+                document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // ========== BOTÃO COPIAR ==========
+            document.getElementById('copyBtn').addEventListener('click', function() {
+                const texto = document.getElementById('resultText').textContent;
+                navigator.clipboard.writeText(texto)
+                    .then(() => {
+                        const btnOriginal = this.textContent;
+                        this.textContent = 'Copiado!';
+                        this.style.background = 'linear-gradient(to right, #4CAF50, #2E7D32)';
+                        
+                        setTimeout(() => {
+                            this.textContent = btnOriginal;
+                            this.style.background = 'linear-gradient(to right, #ff6a00, #ff3c00)';
+                        }, 2000);
+                    })
+                    .catch(err => {
+                        console.error('Erro ao copiar: ', err);
+                        alert('Não foi possível copiar o texto. Tente selecionar e copiar manualmente.');
+                    });
+            });
+            
+            // Fechar calendários ao clicar fora
+            document.addEventListener('click', function(e) {
+                if (!calendarInstalacao.container.contains(e.target) && e.target !== calendarInstalacao.btn) {
+                    calendarInstalacao.container.style.display = 'none';
+                }
+                if (!calendarOS.container.contains(e.target) && e.target !== calendarOS.btn) {
+                    calendarOS.container.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
